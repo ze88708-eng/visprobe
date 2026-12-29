@@ -1,0 +1,2315 @@
+{
+  "data_source": "SYNTHETIC",
+  "synthetic_notice": "SYNTHETIC DEMO DATA -- deterministically generated from preset rates for offline testing and demonstration; NOT real VLM evaluation results.",
+  "replay_scope_note": "Offline replay measures sampling-order variability over a single fixed frozen population; it does not represent independent online API runs or live model variance.",
+  "shared_permutation_rationale": "All degradation tiers share a single seed-locked without-replacement permutation of the canonical item population. This enables zero-cost baseline-A cache reuse across tiers, preserves exact marginal hypergeometric validity within each tier, maintains the global family-wise error bound <= global_alpha via the union bound without requiring cross-tier independence, and prevents cherry-picking or peeking at unsampled items.",
+  "honesty_note": "On fixed pre-specified degradation tiers with identical statistical guardrails, Rule-Policy Multi-Tier and Scripted-Agent Multi-Tier achieve comparable (or tied) sample and call efficiency when budget covers all tiers. Any differences under tighter budgets stem solely from tier prioritization order (mild-to-aggressive vs middle-out), not superior statistical power. Both strictly obey the same global alpha <= 0.05 family-wise error ceiling.",
+  "experiment_config": {
+    "population_size": 400,
+    "demo_generation_seed": 42,
+    "baseline_accuracy": 0.85,
+    "preset_regression_rates": {
+      "256px": 0.01,
+      "128px": 0.03,
+      "96px": 0.08
+    },
+    "preset_recovery_rates": {
+      "256px": 0.005,
+      "128px": 0.015,
+      "96px": 0.03
+    },
+    "tolerance": 0.05,
+    "k_accept_max": 20,
+    "global_alpha": 0.05,
+    "checkpoints": [
+      100,
+      150,
+      200
+    ],
+    "single_tier_alphas": [
+      0.01,
+      0.015,
+      0.025
+    ],
+    "multi_tier_alphas": {
+      "256px": [
+        0.0025,
+        0.00375,
+        0.00625
+      ],
+      "128px": [
+        0.005,
+        0.0075,
+        0.0125
+      ],
+      "96px": [
+        0.0025,
+        0.00375,
+        0.00625
+      ]
+    },
+    "tier_order": [
+      "256px",
+      "128px",
+      "96px"
+    ],
+    "multi_tier_call_budget": 600,
+    "health_check_size": 20,
+    "num_seeds": 500,
+    "boundary_seeds": 1000,
+    "base_seed": 0
+  },
+  "synthetic_population_truth": {
+    "256px": {
+      "population_size": 400,
+      "true_regressions_K": 4,
+      "k_accept_max": 20,
+      "is_acceptable": true,
+      "true_regression_rate": 0.01,
+      "true_recovery_rate": 0.005,
+      "true_accuracy_a": 0.85,
+      "true_accuracy_b": 0.845
+    },
+    "128px": {
+      "population_size": 400,
+      "true_regressions_K": 12,
+      "k_accept_max": 20,
+      "is_acceptable": true,
+      "true_regression_rate": 0.03,
+      "true_recovery_rate": 0.015,
+      "true_accuracy_a": 0.85,
+      "true_accuracy_b": 0.835
+    },
+    "96px": {
+      "population_size": 400,
+      "true_regressions_K": 32,
+      "k_accept_max": 20,
+      "is_acceptable": false,
+      "true_regression_rate": 0.08,
+      "true_recovery_rate": 0.03,
+      "true_accuracy_a": 0.85,
+      "true_accuracy_b": 0.8
+    }
+  },
+  "multi_tier_baselines": {
+    "Full Census": {
+      "method": "Full Census",
+      "scope": "full_population_reference",
+      "controls_nominal_error_bound": true,
+      "num_seeds": 500,
+      "family_wise_error_rate": 0.0,
+      "mean_total_n": 1200.0,
+      "p90_total_n": 1200.0,
+      "mean_total_calls": 1600.0,
+      "p90_total_calls": 1600.0,
+      "mean_total_calls_without_baseline_cache": 2400.0,
+      "p90_total_calls_without_baseline_cache": 2400.0,
+      "per_tier": {
+        "256px": {
+          "decision_counts": {
+            "PASS": 500,
+            "FAIL": 0,
+            "INCONCLUSIVE": 0
+          },
+          "decision_rates": {
+            "PASS": 1.0,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.0
+          },
+          "conclusive_rate": 1.0,
+          "decision_error_rate": 0.0,
+          "mean_n": 400.0,
+          "p90_n": 400.0,
+          "min_n": 400,
+          "max_n": 400
+        },
+        "128px": {
+          "decision_counts": {
+            "PASS": 500,
+            "FAIL": 0,
+            "INCONCLUSIVE": 0
+          },
+          "decision_rates": {
+            "PASS": 1.0,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.0
+          },
+          "conclusive_rate": 1.0,
+          "decision_error_rate": 0.0,
+          "mean_n": 400.0,
+          "p90_n": 400.0,
+          "min_n": 400,
+          "max_n": 400
+        },
+        "96px": {
+          "decision_counts": {
+            "PASS": 0,
+            "FAIL": 500,
+            "INCONCLUSIVE": 0
+          },
+          "decision_rates": {
+            "PASS": 0.0,
+            "FAIL": 1.0,
+            "INCONCLUSIVE": 0.0
+          },
+          "conclusive_rate": 1.0,
+          "decision_error_rate": 0.0,
+          "mean_n": 400.0,
+          "p90_n": 400.0,
+          "min_n": 400,
+          "max_n": 400
+        }
+      }
+    },
+    "Fixed-N Exact": {
+      "method": "Fixed-N Exact",
+      "scope": "single_tier_per_tier_alpha_0.05",
+      "controls_nominal_error_bound": true,
+      "num_seeds": 500,
+      "family_wise_error_rate": 0.0,
+      "mean_total_n": 600.0,
+      "p90_total_n": 600.0,
+      "mean_total_calls": 800.0,
+      "p90_total_calls": 800.0,
+      "mean_total_calls_without_baseline_cache": 1200.0,
+      "p90_total_calls_without_baseline_cache": 1200.0,
+      "per_tier": {
+        "256px": {
+          "decision_counts": {
+            "PASS": 500,
+            "FAIL": 0,
+            "INCONCLUSIVE": 0
+          },
+          "decision_rates": {
+            "PASS": 1.0,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.0
+          },
+          "conclusive_rate": 1.0,
+          "decision_error_rate": 0.0,
+          "mean_n": 200.0,
+          "p90_n": 200.0,
+          "min_n": 200,
+          "max_n": 200
+        },
+        "128px": {
+          "decision_counts": {
+            "PASS": 182,
+            "FAIL": 0,
+            "INCONCLUSIVE": 318
+          },
+          "decision_rates": {
+            "PASS": 0.364,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.636
+          },
+          "conclusive_rate": 0.364,
+          "decision_error_rate": 0.0,
+          "mean_n": 200.0,
+          "p90_n": 200.0,
+          "min_n": 200,
+          "max_n": 200
+        },
+        "96px": {
+          "decision_counts": {
+            "PASS": 0,
+            "FAIL": 374,
+            "INCONCLUSIVE": 126
+          },
+          "decision_rates": {
+            "PASS": 0.0,
+            "FAIL": 0.748,
+            "INCONCLUSIVE": 0.252
+          },
+          "conclusive_rate": 0.748,
+          "decision_error_rate": 0.0,
+          "mean_n": 200.0,
+          "p90_n": 200.0,
+          "min_n": 200,
+          "max_n": 200
+        }
+      }
+    },
+    "Naive Peeking": {
+      "method": "Naive Peeking",
+      "scope": "uncorrected_stepwise_peeking_alpha_0.05",
+      "controls_nominal_error_bound": false,
+      "num_seeds": 500,
+      "family_wise_error_rate": 0.016,
+      "mean_total_n": 347.788,
+      "p90_total_n": 445.1,
+      "mean_total_calls": 526.374,
+      "p90_total_calls": 644.2,
+      "mean_total_calls_without_baseline_cache": 695.576,
+      "p90_total_calls_without_baseline_cache": 890.2,
+      "per_tier": {
+        "256px": {
+          "decision_counts": {
+            "PASS": 500,
+            "FAIL": 0,
+            "INCONCLUSIVE": 0
+          },
+          "decision_rates": {
+            "PASS": 1.0,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.0
+          },
+          "conclusive_rate": 1.0,
+          "decision_error_rate": 0.0,
+          "mean_n": 87.092,
+          "p90_n": 120.0,
+          "min_n": 63,
+          "max_n": 166
+        },
+        "128px": {
+          "decision_counts": {
+            "PASS": 277,
+            "FAIL": 7,
+            "INCONCLUSIVE": 216
+          },
+          "decision_rates": {
+            "PASS": 0.554,
+            "FAIL": 0.014,
+            "INCONCLUSIVE": 0.432
+          },
+          "conclusive_rate": 0.568,
+          "decision_error_rate": 0.014,
+          "mean_n": 156.15,
+          "p90_n": 200.0,
+          "min_n": 3,
+          "max_n": 200
+        },
+        "96px": {
+          "decision_counts": {
+            "PASS": 1,
+            "FAIL": 423,
+            "INCONCLUSIVE": 76
+          },
+          "decision_rates": {
+            "PASS": 0.002,
+            "FAIL": 0.846,
+            "INCONCLUSIVE": 0.152
+          },
+          "conclusive_rate": 0.848,
+          "decision_error_rate": 0.002,
+          "mean_n": 104.546,
+          "p90_n": 200.0,
+          "min_n": 2,
+          "max_n": 200
+        }
+      }
+    },
+    "Single-Tier Group Sequential": {
+      "method": "Single-Tier Group Sequential",
+      "scope": "single_tier_per_tier_alpha_0.05",
+      "controls_nominal_error_bound": true,
+      "num_seeds": 500,
+      "family_wise_error_rate": 0.0,
+      "mean_total_n": 507.3,
+      "p90_total_n": 550.0,
+      "mean_total_calls": 707.1,
+      "p90_total_calls": 750.0,
+      "mean_total_calls_without_baseline_cache": 1014.6,
+      "p90_total_calls_without_baseline_cache": 1100.0,
+      "per_tier": {
+        "256px": {
+          "decision_counts": {
+            "PASS": 500,
+            "FAIL": 0,
+            "INCONCLUSIVE": 0
+          },
+          "decision_rates": {
+            "PASS": 1.0,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.0
+          },
+          "conclusive_rate": 1.0,
+          "decision_error_rate": 0.0,
+          "mean_n": 141.2,
+          "p90_n": 200.0,
+          "min_n": 100,
+          "max_n": 200
+        },
+        "128px": {
+          "decision_counts": {
+            "PASS": 188,
+            "FAIL": 0,
+            "INCONCLUSIVE": 312
+          },
+          "decision_rates": {
+            "PASS": 0.376,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.624
+          },
+          "conclusive_rate": 0.376,
+          "decision_error_rate": 0.0,
+          "mean_n": 193.5,
+          "p90_n": 200.0,
+          "min_n": 100,
+          "max_n": 200
+        },
+        "96px": {
+          "decision_counts": {
+            "PASS": 0,
+            "FAIL": 317,
+            "INCONCLUSIVE": 183
+          },
+          "decision_rates": {
+            "PASS": 0.0,
+            "FAIL": 0.634,
+            "INCONCLUSIVE": 0.366
+          },
+          "conclusive_rate": 0.634,
+          "decision_error_rate": 0.0,
+          "mean_n": 172.6,
+          "p90_n": 200.0,
+          "min_n": 100,
+          "max_n": 200
+        }
+      }
+    },
+    "Rule-Policy Multi-Tier": {
+      "method": "Rule-Policy Multi-Tier",
+      "scope": "multi_tier_global_fwer_0.05_budgeted",
+      "controls_nominal_error_bound": true,
+      "num_seeds": 500,
+      "family_wise_error_rate": 0.0,
+      "mean_total_n": 377.0,
+      "p90_total_n": 400.0,
+      "mean_total_calls": 575.2,
+      "p90_total_calls": 600.0,
+      "mean_total_calls_without_baseline_cache": 774.0,
+      "p90_total_calls_without_baseline_cache": 820.0,
+      "per_tier": {
+        "256px": {
+          "decision_counts": {
+            "PASS": 500,
+            "FAIL": 0,
+            "INCONCLUSIVE": 0
+          },
+          "decision_rates": {
+            "PASS": 1.0,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.0
+          },
+          "conclusive_rate": 1.0,
+          "decision_error_rate": 0.0,
+          "mean_n": 174.2,
+          "p90_n": 200.0,
+          "min_n": 150,
+          "max_n": 200
+        },
+        "128px": {
+          "decision_counts": {
+            "PASS": 86,
+            "FAIL": 0,
+            "INCONCLUSIVE": 414
+          },
+          "decision_rates": {
+            "PASS": 0.172,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.828
+          },
+          "conclusive_rate": 0.172,
+          "decision_error_rate": 0.0,
+          "mean_n": 197.0,
+          "p90_n": 200.0,
+          "min_n": 100,
+          "max_n": 200
+        },
+        "96px": {
+          "decision_counts": {
+            "PASS": 0,
+            "FAIL": 0,
+            "INCONCLUSIVE": 500
+          },
+          "decision_rates": {
+            "PASS": 0.0,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 1.0
+          },
+          "conclusive_rate": 0.0,
+          "decision_error_rate": 0.0,
+          "mean_n": 5.8,
+          "p90_n": 0.0,
+          "min_n": 0,
+          "max_n": 150
+        }
+      },
+      "call_budget": 600,
+      "mean_steps": 15.854,
+      "total_guardrail_rejections": 0,
+      "mean_global_alpha_spent": 0.03386
+    },
+    "Scripted-Agent Multi-Tier": {
+      "method": "Scripted-Agent Multi-Tier",
+      "scope": "multi_tier_global_fwer_0.05_budgeted",
+      "controls_nominal_error_bound": true,
+      "num_seeds": 500,
+      "family_wise_error_rate": 0.0,
+      "mean_total_n": 380.3,
+      "p90_total_n": 400.0,
+      "mean_total_calls": 580.2,
+      "p90_total_calls": 600.0,
+      "mean_total_calls_without_baseline_cache": 780.6,
+      "p90_total_calls_without_baseline_cache": 820.0,
+      "per_tier": {
+        "256px": {
+          "decision_counts": {
+            "PASS": 414,
+            "FAIL": 0,
+            "INCONCLUSIVE": 86
+          },
+          "decision_rates": {
+            "PASS": 0.828,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.172
+          },
+          "conclusive_rate": 0.828,
+          "decision_error_rate": 0.0,
+          "mean_n": 149.4,
+          "p90_n": 200.0,
+          "min_n": 0,
+          "max_n": 200
+        },
+        "128px": {
+          "decision_counts": {
+            "PASS": 86,
+            "FAIL": 0,
+            "INCONCLUSIVE": 414
+          },
+          "decision_rates": {
+            "PASS": 0.172,
+            "FAIL": 0.0,
+            "INCONCLUSIVE": 0.828
+          },
+          "conclusive_rate": 0.172,
+          "decision_error_rate": 0.0,
+          "mean_n": 197.0,
+          "p90_n": 200.0,
+          "min_n": 100,
+          "max_n": 200
+        },
+        "96px": {
+          "decision_counts": {
+            "PASS": 0,
+            "FAIL": 14,
+            "INCONCLUSIVE": 486
+          },
+          "decision_rates": {
+            "PASS": 0.0,
+            "FAIL": 0.028,
+            "INCONCLUSIVE": 0.972
+          },
+          "conclusive_rate": 0.028,
+          "decision_error_rate": 0.0,
+          "mean_n": 33.9,
+          "p90_n": 200.0,
+          "min_n": 0,
+          "max_n": 200
+        }
+      },
+      "call_budget": 600,
+      "mean_steps": 16.066,
+      "total_guardrail_rejections": 0,
+      "mean_global_alpha_spent": 0.0345575
+    }
+  },
+  "boundary_stress_suite": {
+    "data_source": "SYNTHETIC",
+    "population_size": 400,
+    "tolerance": 0.05,
+    "k_accept_max": 20,
+    "num_seeds": 1000,
+    "base_seed": 0,
+    "naive_peeking_spec": "every n=1..200, uncorrected two-sided alpha=0.05 (alpha/2=0.025)",
+    "summary": {
+      "naive_peeking_peak_error_rate": 0.117,
+      "naive_peeking_peak_K": 20,
+      "single_tier_sequential_max_exact_error": 0.014650571939119183,
+      "single_tier_sequential_max_error_K": 21,
+      "fixed_n_max_exact_error": 0.018236160885898082,
+      "fixed_n_max_error_K": 20
+    },
+    "by_K": [
+      {
+        "K": 0,
+        "true_rate": 0.0,
+        "is_acceptable": true,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 63.0,
+            "p90_n": 63.0,
+            "min_n": 63,
+            "max_n": 63
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 100.0,
+            "p90_n": 100.0,
+            "min_n": 100,
+            "max_n": 100
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 100.0,
+            "p90_n": 100.0,
+            "min_n": 100,
+            "max_n": 100
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 150.0,
+            "p90_n": 150.0,
+            "min_n": 150,
+            "max_n": 150
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 1.0,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.0,
+            "p_decision_error": 0.0,
+            "expected_n": 200.0
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 1.0,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.0,
+            "p_decision_error": 0.0,
+            "expected_n": 100.0
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 1.0,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.0,
+            "p_decision_error": 0.0,
+            "expected_n": 100.0
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 1.0,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.0,
+            "p_decision_error": 0.0,
+            "expected_n": 150.0
+          }
+        }
+      },
+      {
+        "K": 4,
+        "true_rate": 0.01,
+        "is_acceptable": true,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 87.061,
+            "p90_n": 120.0,
+            "min_n": 63,
+            "max_n": 166
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 144.15,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 159.85,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 1000,
+              "FAIL": 0,
+              "INCONCLUSIVE": 0
+            },
+            "decision_rates": {
+              "PASS": 1.0,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.0
+            },
+            "conclusive_rate": 1.0,
+            "decision_error_rate": 0.0,
+            "mean_n": 175.65,
+            "p90_n": 200.0,
+            "min_n": 150,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.9999999999999998,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.0,
+            "p_decision_error": 0.0,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.9999999999999999,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.0,
+            "p_decision_error": 0.0,
+            "expected_n": 141.53757271423686
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.9999999999999998,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.0,
+            "p_decision_error": 0.0,
+            "expected_n": 156.27450951467625
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 1.0,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.0,
+            "p_decision_error": 0.0,
+            "expected_n": 174.07385262518343
+          }
+        }
+      },
+      {
+        "K": 8,
+        "true_rate": 0.02,
+        "is_acceptable": true,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 868,
+              "FAIL": 0,
+              "INCONCLUSIVE": 132
+            },
+            "decision_rates": {
+              "PASS": 0.868,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.132
+            },
+            "conclusive_rate": 0.868,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 923,
+              "FAIL": 3,
+              "INCONCLUSIVE": 74
+            },
+            "decision_rates": {
+              "PASS": 0.923,
+              "FAIL": 0.003,
+              "INCONCLUSIVE": 0.074
+            },
+            "conclusive_rate": 0.926,
+            "decision_error_rate": 0.003,
+            "mean_n": 120.68,
+            "p90_n": 187.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 874,
+              "FAIL": 0,
+              "INCONCLUSIVE": 126
+            },
+            "decision_rates": {
+              "PASS": 0.874,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.126
+            },
+            "conclusive_rate": 0.874,
+            "decision_error_rate": 0.0,
+            "mean_n": 178.05,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 662,
+              "FAIL": 0,
+              "INCONCLUSIVE": 338
+            },
+            "decision_rates": {
+              "PASS": 0.662,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.338
+            },
+            "conclusive_rate": 0.662,
+            "decision_error_rate": 0.0,
+            "mean_n": 188.4,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 657,
+              "FAIL": 0,
+              "INCONCLUSIVE": 343
+            },
+            "decision_rates": {
+              "PASS": 0.657,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.343
+            },
+            "conclusive_rate": 0.657,
+            "decision_error_rate": 0.0,
+            "mean_n": 194.7,
+            "p90_n": 200.0,
+            "min_n": 150,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.8579514170612019,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.14204858293879793,
+            "p_decision_error": 0.0,
+            "expected_n": 199.99999999999997
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.8633400079648228,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.136659992035177,
+            "p_decision_error": 0.0,
+            "expected_n": 176.06763943964344
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.6487189395617037,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.3512810604382961,
+            "p_decision_error": 0.0,
+            "expected_n": 186.55057156401307
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.6417560504919548,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.3582439495080451,
+            "p_decision_error": 0.0,
+            "expected_n": 193.37588561103092
+          }
+        }
+      },
+      {
+        "K": 12,
+        "true_rate": 0.03,
+        "is_acceptable": true,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 379,
+              "FAIL": 0,
+              "INCONCLUSIVE": 621
+            },
+            "decision_rates": {
+              "PASS": 0.379,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.621
+            },
+            "conclusive_rate": 0.379,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 553,
+              "FAIL": 10,
+              "INCONCLUSIVE": 437
+            },
+            "decision_rates": {
+              "PASS": 0.553,
+              "FAIL": 0.01,
+              "INCONCLUSIVE": 0.437
+            },
+            "conclusive_rate": 0.563,
+            "decision_error_rate": 0.01,
+            "mean_n": 158.011,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 393,
+              "FAIL": 0,
+              "INCONCLUSIVE": 607
+            },
+            "decision_rates": {
+              "PASS": 0.393,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.607
+            },
+            "conclusive_rate": 0.393,
+            "decision_error_rate": 0.0,
+            "mean_n": 194.2,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 197,
+              "FAIL": 0,
+              "INCONCLUSIVE": 803
+            },
+            "decision_rates": {
+              "PASS": 0.197,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.803
+            },
+            "conclusive_rate": 0.197,
+            "decision_error_rate": 0.0,
+            "mean_n": 197.4,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 190,
+              "FAIL": 0,
+              "INCONCLUSIVE": 810
+            },
+            "decision_rates": {
+              "PASS": 0.19,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.81
+            },
+            "conclusive_rate": 0.19,
+            "decision_error_rate": 0.0,
+            "mean_n": 199.05,
+            "p90_n": 200.0,
+            "min_n": 150,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.38547830543246225,
+            "probability_fail": 0.0,
+            "probability_inconclusive": 0.6145216945675376,
+            "p_decision_error": 0.0,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.3999768230227619,
+            "probability_fail": 1.4684341536111717e-06,
+            "probability_inconclusive": 0.6000217085430842,
+            "p_decision_error": 1.4684341536111717e-06,
+            "expected_n": 192.52505045391132
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.20366944239288534,
+            "probability_fail": 3.542711837121016e-08,
+            "probability_inconclusive": 0.796330522179996,
+            "p_decision_error": 3.542711837121016e-08,
+            "expected_n": 196.19987906890918
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.19416399858527422,
+            "probability_fail": 3.542711837121016e-08,
+            "probability_inconclusive": 0.8058359659876072,
+            "p_decision_error": 3.542711837121016e-08,
+            "expected_n": 198.63084463346974
+          }
+        }
+      },
+      {
+        "K": 16,
+        "true_rate": 0.04,
+        "is_acceptable": true,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 92,
+              "FAIL": 0,
+              "INCONCLUSIVE": 908
+            },
+            "decision_rates": {
+              "PASS": 0.092,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.908
+            },
+            "conclusive_rate": 0.092,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 236,
+              "FAIL": 39,
+              "INCONCLUSIVE": 725
+            },
+            "decision_rates": {
+              "PASS": 0.236,
+              "FAIL": 0.039,
+              "INCONCLUSIVE": 0.725
+            },
+            "conclusive_rate": 0.275,
+            "decision_error_rate": 0.039,
+            "mean_n": 175.851,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 102,
+              "FAIL": 0,
+              "INCONCLUSIVE": 898
+            },
+            "decision_rates": {
+              "PASS": 0.102,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.898
+            },
+            "conclusive_rate": 0.102,
+            "decision_error_rate": 0.0,
+            "mean_n": 198.45,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 29,
+              "FAIL": 0,
+              "INCONCLUSIVE": 971
+            },
+            "decision_rates": {
+              "PASS": 0.029,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.971
+            },
+            "conclusive_rate": 0.029,
+            "decision_error_rate": 0.0,
+            "mean_n": 199.3,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 25,
+              "FAIL": 0,
+              "INCONCLUSIVE": 975
+            },
+            "decision_rates": {
+              "PASS": 0.025,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.975
+            },
+            "conclusive_rate": 0.025,
+            "decision_error_rate": 0.0,
+            "mean_n": 199.8,
+            "p90_n": 200.0,
+            "min_n": 150,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.10041098325223574,
+            "probability_fail": 0.00020432899885353787,
+            "probability_inconclusive": 0.8993846877489106,
+            "p_decision_error": 0.00020432899885353787,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.11078115709323186,
+            "probability_fail": 0.000246209116580942,
+            "probability_inconclusive": 0.888972633790187,
+            "p_decision_error": 0.000246209116580942,
+            "expected_n": 197.95174667098703
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.042591380795345024,
+            "probability_fail": 6.972066764227486e-05,
+            "probability_inconclusive": 0.9573388985370124,
+            "p_decision_error": 6.972066764227486e-05,
+            "expected_n": 198.9384703349539
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.03719252955466429,
+            "probability_fail": 2.7383452315987476e-05,
+            "probability_inconclusive": 0.9627800869930194,
+            "p_decision_error": 2.7383452315987476e-05,
+            "expected_n": 199.74510605053433
+          }
+        }
+      },
+      {
+        "K": 18,
+        "true_rate": 0.045,
+        "is_acceptable": true,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 34,
+              "FAIL": 3,
+              "INCONCLUSIVE": 963
+            },
+            "decision_rates": {
+              "PASS": 0.034,
+              "FAIL": 0.003,
+              "INCONCLUSIVE": 0.963
+            },
+            "conclusive_rate": 0.037,
+            "decision_error_rate": 0.003,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 145,
+              "FAIL": 70,
+              "INCONCLUSIVE": 785
+            },
+            "decision_rates": {
+              "PASS": 0.145,
+              "FAIL": 0.07,
+              "INCONCLUSIVE": 0.785
+            },
+            "conclusive_rate": 0.215,
+            "decision_error_rate": 0.07,
+            "mean_n": 177.331,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 36,
+              "FAIL": 2,
+              "INCONCLUSIVE": 962
+            },
+            "decision_rates": {
+              "PASS": 0.036,
+              "FAIL": 0.002,
+              "INCONCLUSIVE": 0.962
+            },
+            "conclusive_rate": 0.038,
+            "decision_error_rate": 0.002,
+            "mean_n": 199.15,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 16,
+              "FAIL": 1,
+              "INCONCLUSIVE": 983
+            },
+            "decision_rates": {
+              "PASS": 0.016,
+              "FAIL": 0.001,
+              "INCONCLUSIVE": 0.983
+            },
+            "conclusive_rate": 0.017,
+            "decision_error_rate": 0.001,
+            "mean_n": 199.8,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 15,
+              "FAIL": 0,
+              "INCONCLUSIVE": 985
+            },
+            "decision_rates": {
+              "PASS": 0.015,
+              "FAIL": 0.0,
+              "INCONCLUSIVE": 0.985
+            },
+            "conclusive_rate": 0.015,
+            "decision_error_rate": 0.0,
+            "mean_n": 199.95,
+            "p90_n": 200.0,
+            "min_n": 150,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.04440052714541842,
+            "probability_fail": 0.003154465790703251,
+            "probability_inconclusive": 0.952445007063878,
+            "p_decision_error": 0.003154465790703251,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.05137160757675992,
+            "probability_fail": 0.0016679937943218685,
+            "probability_inconclusive": 0.9469603986289179,
+            "p_decision_error": 0.0016679937943218685,
+            "expected_n": 198.86452232493522
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.018057887070234598,
+            "probability_fail": 0.0009709840473547519,
+            "probability_inconclusive": 0.9809711288824102,
+            "p_decision_error": 0.0009709840473547519,
+            "expected_n": 199.40527715639337
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.014558773807754685,
+            "probability_fail": 0.0002535586913776345,
+            "probability_inconclusive": 0.9851876675008673,
+            "p_decision_error": 0.0002535586913776345,
+            "expected_n": 199.8764737895133
+          }
+        }
+      },
+      {
+        "K": 19,
+        "true_rate": 0.0475,
+        "is_acceptable": true,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 25,
+              "FAIL": 9,
+              "INCONCLUSIVE": 966
+            },
+            "decision_rates": {
+              "PASS": 0.025,
+              "FAIL": 0.009,
+              "INCONCLUSIVE": 0.966
+            },
+            "conclusive_rate": 0.034,
+            "decision_error_rate": 0.009,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 118,
+              "FAIL": 91,
+              "INCONCLUSIVE": 791
+            },
+            "decision_rates": {
+              "PASS": 0.118,
+              "FAIL": 0.091,
+              "INCONCLUSIVE": 0.791
+            },
+            "conclusive_rate": 0.209,
+            "decision_error_rate": 0.091,
+            "mean_n": 176.878,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 27,
+              "FAIL": 3,
+              "INCONCLUSIVE": 970
+            },
+            "decision_rates": {
+              "PASS": 0.027,
+              "FAIL": 0.003,
+              "INCONCLUSIVE": 0.97
+            },
+            "conclusive_rate": 0.03,
+            "decision_error_rate": 0.003,
+            "mean_n": 199.25,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 8,
+              "FAIL": 3,
+              "INCONCLUSIVE": 989
+            },
+            "decision_rates": {
+              "PASS": 0.008,
+              "FAIL": 0.003,
+              "INCONCLUSIVE": 0.989
+            },
+            "conclusive_rate": 0.011,
+            "decision_error_rate": 0.003,
+            "mean_n": 199.75,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 7,
+              "FAIL": 1,
+              "INCONCLUSIVE": 992
+            },
+            "decision_rates": {
+              "PASS": 0.007,
+              "FAIL": 0.001,
+              "INCONCLUSIVE": 0.992
+            },
+            "conclusive_rate": 0.008,
+            "decision_error_rate": 0.001,
+            "mean_n": 199.9,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.02869660797941398,
+            "probability_fail": 0.00825850365823677,
+            "probability_inconclusive": 0.963044888362349,
+            "p_decision_error": 0.00825850365823677,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.03420155012291649,
+            "probability_fail": 0.00395338066035819,
+            "probability_inconclusive": 0.9618450692167252,
+            "p_decision_error": 0.00395338066035819,
+            "expected_n": 199.05545153908153
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.011667993015077064,
+            "probability_fail": 0.002766041941416996,
+            "probability_inconclusive": 0.9855659650435058,
+            "p_decision_error": 0.002766041941416996,
+            "expected_n": 199.5081624296853
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.00891667610358505,
+            "probability_fail": 0.000725015868344682,
+            "probability_inconclusive": 0.9903583080280701,
+            "p_decision_error": 0.000725015868344682,
+            "expected_n": 199.89039601494838
+          }
+        }
+      },
+      {
+        "K": 20,
+        "true_rate": 0.05,
+        "is_acceptable": true,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 15,
+              "FAIL": 14,
+              "INCONCLUSIVE": 971
+            },
+            "decision_rates": {
+              "PASS": 0.015,
+              "FAIL": 0.014,
+              "INCONCLUSIVE": 0.971
+            },
+            "conclusive_rate": 0.029,
+            "decision_error_rate": 0.014,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 89,
+              "FAIL": 117,
+              "INCONCLUSIVE": 794
+            },
+            "decision_rates": {
+              "PASS": 0.089,
+              "FAIL": 0.117,
+              "INCONCLUSIVE": 0.794
+            },
+            "conclusive_rate": 0.206,
+            "decision_error_rate": 0.117,
+            "mean_n": 175.534,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 18,
+              "FAIL": 11,
+              "INCONCLUSIVE": 971
+            },
+            "decision_rates": {
+              "PASS": 0.018,
+              "FAIL": 0.011,
+              "INCONCLUSIVE": 0.971
+            },
+            "conclusive_rate": 0.029,
+            "decision_error_rate": 0.011,
+            "mean_n": 198.95,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 4,
+              "FAIL": 8,
+              "INCONCLUSIVE": 988
+            },
+            "decision_rates": {
+              "PASS": 0.004,
+              "FAIL": 0.008,
+              "INCONCLUSIVE": 0.988
+            },
+            "conclusive_rate": 0.012,
+            "decision_error_rate": 0.008,
+            "mean_n": 199.7,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 3,
+              "FAIL": 1,
+              "INCONCLUSIVE": 996
+            },
+            "decision_rates": {
+              "PASS": 0.003,
+              "FAIL": 0.001,
+              "INCONCLUSIVE": 0.996
+            },
+            "conclusive_rate": 0.004,
+            "decision_error_rate": 0.001,
+            "mean_n": 199.9,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.018236160885898082,
+            "probability_fail": 0.018236160885898082,
+            "probability_inconclusive": 0.9635276782282035,
+            "p_decision_error": 0.018236160885898082,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.022496660969586156,
+            "probability_fail": 0.008605659503641647,
+            "probability_inconclusive": 0.968897679526772,
+            "p_decision_error": 0.008605659503641647,
+            "expected_n": 199.0831949072636
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.007531155514709918,
+            "probability_fail": 0.006747905495053248,
+            "probability_inconclusive": 0.9857209389902366,
+            "p_decision_error": 0.006747905495053248,
+            "expected_n": 199.52251391441416
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.005394288810964214,
+            "probability_fail": 0.0019074970322014544,
+            "probability_inconclusive": 0.992698214156834,
+            "p_decision_error": 0.0019074970322014544,
+            "expected_n": 199.86800247002685
+          }
+        }
+      },
+      {
+        "K": 21,
+        "true_rate": 0.0525,
+        "is_acceptable": false,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 8,
+              "FAIL": 28,
+              "INCONCLUSIVE": 964
+            },
+            "decision_rates": {
+              "PASS": 0.008,
+              "FAIL": 0.028,
+              "INCONCLUSIVE": 0.964
+            },
+            "conclusive_rate": 0.036,
+            "decision_error_rate": 0.008,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 63,
+              "FAIL": 168,
+              "INCONCLUSIVE": 769
+            },
+            "decision_rates": {
+              "PASS": 0.063,
+              "FAIL": 0.168,
+              "INCONCLUSIVE": 0.769
+            },
+            "conclusive_rate": 0.231,
+            "decision_error_rate": 0.063,
+            "mean_n": 173.118,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 10,
+              "FAIL": 14,
+              "INCONCLUSIVE": 976
+            },
+            "decision_rates": {
+              "PASS": 0.01,
+              "FAIL": 0.014,
+              "INCONCLUSIVE": 0.976
+            },
+            "conclusive_rate": 0.024,
+            "decision_error_rate": 0.01,
+            "mean_n": 199.15,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 1,
+              "FAIL": 13,
+              "INCONCLUSIVE": 986
+            },
+            "decision_rates": {
+              "PASS": 0.001,
+              "FAIL": 0.013,
+              "INCONCLUSIVE": 0.986
+            },
+            "conclusive_rate": 0.014,
+            "decision_error_rate": 0.001,
+            "mean_n": 199.4,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 6,
+              "INCONCLUSIVE": 994
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.006,
+              "INCONCLUSIVE": 0.994
+            },
+            "conclusive_rate": 0.006,
+            "decision_error_rate": 0.0,
+            "mean_n": 199.7,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.011409342782761393,
+            "probability_fail": 0.03530320614373981,
+            "probability_inconclusive": 0.9532874510734985,
+            "p_decision_error": 0.011409342782761393,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.014650571939119183,
+            "probability_fail": 0.017137616718215447,
+            "probability_inconclusive": 0.9682118113426654,
+            "p_decision_error": 0.014650571939119183,
+            "expected_n": 198.93643997131127
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.004870044127101498,
+            "probability_fail": 0.014440992715891311,
+            "probability_inconclusive": 0.9806889631570072,
+            "p_decision_error": 0.004870044127101498,
+            "expected_n": 199.43151621325472
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.0032274271547953117,
+            "probability_fail": 0.004532643970230933,
+            "probability_inconclusive": 0.9922399288749736,
+            "p_decision_error": 0.0032274271547953117,
+            "expected_n": 199.79826027225292
+          }
+        }
+      },
+      {
+        "K": 22,
+        "true_rate": 0.055,
+        "is_acceptable": false,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 5,
+              "FAIL": 50,
+              "INCONCLUSIVE": 945
+            },
+            "decision_rates": {
+              "PASS": 0.005,
+              "FAIL": 0.05,
+              "INCONCLUSIVE": 0.945
+            },
+            "conclusive_rate": 0.055,
+            "decision_error_rate": 0.005,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 45,
+              "FAIL": 204,
+              "INCONCLUSIVE": 751
+            },
+            "decision_rates": {
+              "PASS": 0.045,
+              "FAIL": 0.204,
+              "INCONCLUSIVE": 0.751
+            },
+            "conclusive_rate": 0.249,
+            "decision_error_rate": 0.045,
+            "mean_n": 170.776,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 7,
+              "FAIL": 26,
+              "INCONCLUSIVE": 967
+            },
+            "decision_rates": {
+              "PASS": 0.007,
+              "FAIL": 0.026,
+              "INCONCLUSIVE": 0.967
+            },
+            "conclusive_rate": 0.033,
+            "decision_error_rate": 0.007,
+            "mean_n": 198.5,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 1,
+              "FAIL": 22,
+              "INCONCLUSIVE": 977
+            },
+            "decision_rates": {
+              "PASS": 0.001,
+              "FAIL": 0.022,
+              "INCONCLUSIVE": 0.977
+            },
+            "conclusive_rate": 0.023,
+            "decision_error_rate": 0.001,
+            "mean_n": 199.2,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 8,
+              "INCONCLUSIVE": 992
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.008,
+              "INCONCLUSIVE": 0.992
+            },
+            "conclusive_rate": 0.008,
+            "decision_error_rate": 0.0,
+            "mean_n": 199.65,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.007035630986803933,
+            "probability_fail": 0.06151170308322237,
+            "probability_inconclusive": 0.9314526659299737,
+            "p_decision_error": 0.007035630986803933,
+            "expected_n": 200.0
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.009465630845713491,
+            "probability_fail": 0.03134455343198077,
+            "probability_inconclusive": 0.9591898157223055,
+            "p_decision_error": 0.009465630845713491,
+            "expected_n": 198.59016251807
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.003163677713454676,
+            "probability_fail": 0.027682928583126334,
+            "probability_inconclusive": 0.9691533937034188,
+            "p_decision_error": 0.003163677713454676,
+            "expected_n": 199.20735601215324
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.0019118799527276403,
+            "probability_fail": 0.009715496941465668,
+            "probability_inconclusive": 0.9883726231058065,
+            "p_decision_error": 0.0019118799527276403,
+            "expected_n": 199.66215413206007
+          }
+        }
+      },
+      {
+        "K": 24,
+        "true_rate": 0.06,
+        "is_acceptable": false,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 150,
+              "INCONCLUSIVE": 850
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.15,
+              "INCONCLUSIVE": 0.85
+            },
+            "conclusive_rate": 0.15,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 24,
+              "FAIL": 326,
+              "INCONCLUSIVE": 650
+            },
+            "decision_rates": {
+              "PASS": 0.024,
+              "FAIL": 0.326,
+              "INCONCLUSIVE": 0.65
+            },
+            "conclusive_rate": 0.35,
+            "decision_error_rate": 0.024,
+            "mean_n": 162.565,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 2,
+              "FAIL": 82,
+              "INCONCLUSIVE": 916
+            },
+            "decision_rates": {
+              "PASS": 0.002,
+              "FAIL": 0.082,
+              "INCONCLUSIVE": 0.916
+            },
+            "conclusive_rate": 0.084,
+            "decision_error_rate": 0.002,
+            "mean_n": 196.75,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 1,
+              "FAIL": 70,
+              "INCONCLUSIVE": 929
+            },
+            "decision_rates": {
+              "PASS": 0.001,
+              "FAIL": 0.07,
+              "INCONCLUSIVE": 0.929
+            },
+            "conclusive_rate": 0.071,
+            "decision_error_rate": 0.001,
+            "mean_n": 198.2,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 26,
+              "INCONCLUSIVE": 974
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.026,
+              "INCONCLUSIVE": 0.974
+            },
+            "conclusive_rate": 0.026,
+            "decision_error_rate": 0.0,
+            "mean_n": 198.8,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.002571557626295876,
+            "probability_fail": 0.14620555417461692,
+            "probability_inconclusive": 0.8512228881990869,
+            "p_decision_error": 0.002571557626295876,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.00389004649816121,
+            "probability_fail": 0.08372497835670914,
+            "probability_inconclusive": 0.9123849751451293,
+            "p_decision_error": 0.00389004649816121,
+            "expected_n": 197.1544761909531
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.0013659552805130263,
+            "probability_fail": 0.07804750225583085,
+            "probability_inconclusive": 0.9205865424636558,
+            "p_decision_error": 0.0013659552805130263,
+            "expected_n": 198.20832271997668
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 0.0006538925276848395,
+            "probability_fail": 0.03382563237757594,
+            "probability_inconclusive": 0.965520475094739,
+            "p_decision_error": 0.0006538925276848395,
+            "expected_n": 199.07631956376366
+          }
+        }
+      },
+      {
+        "K": 28,
+        "true_rate": 0.07,
+        "is_acceptable": false,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 423,
+              "INCONCLUSIVE": 577
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.423,
+              "INCONCLUSIVE": 0.577
+            },
+            "conclusive_rate": 0.423,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 9,
+              "FAIL": 601,
+              "INCONCLUSIVE": 390
+            },
+            "decision_rates": {
+              "PASS": 0.009,
+              "FAIL": 0.601,
+              "INCONCLUSIVE": 0.39
+            },
+            "conclusive_rate": 0.61,
+            "decision_error_rate": 0.009,
+            "mean_n": 137.891,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 305,
+              "INCONCLUSIVE": 695
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.305,
+              "INCONCLUSIVE": 0.695
+            },
+            "conclusive_rate": 0.305,
+            "decision_error_rate": 0.0,
+            "mean_n": 190.0,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 300,
+              "INCONCLUSIVE": 700
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.3,
+              "INCONCLUSIVE": 0.7
+            },
+            "conclusive_rate": 0.3,
+            "decision_error_rate": 0.0,
+            "mean_n": 192.6,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 187,
+              "INCONCLUSIVE": 813
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.187,
+              "INCONCLUSIVE": 0.813
+            },
+            "conclusive_rate": 0.187,
+            "decision_error_rate": 0.0,
+            "mean_n": 195.6,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 0.0002994340494956068,
+            "probability_fail": 0.42251951346481786,
+            "probability_inconclusive": 0.5771810524856862,
+            "p_decision_error": 0.0002994340494956068,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.0006528679207570016,
+            "probability_fail": 0.30095720469137033,
+            "probability_inconclusive": 0.6983899273878724,
+            "p_decision_error": 0.0006528679207570016,
+            "expected_n": 190.27760252960528
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 0.00028836887481105904,
+            "probability_fail": 0.2931008810389464,
+            "probability_inconclusive": 0.7066107500862422,
+            "p_decision_error": 0.00028836887481105904,
+            "expected_n": 192.87991842807128
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 7.084885996391152e-05,
+            "probability_fail": 0.1767923721813541,
+            "probability_inconclusive": 0.8231367789586819,
+            "p_decision_error": 7.084885996391152e-05,
+            "expected_n": 195.5660507923873
+          }
+        }
+      },
+      {
+        "K": 32,
+        "true_rate": 0.08,
+        "is_acceptable": false,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 727,
+              "INCONCLUSIVE": 273
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.727,
+              "INCONCLUSIVE": 0.273
+            },
+            "conclusive_rate": 0.727,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 4,
+              "FAIL": 841,
+              "INCONCLUSIVE": 155
+            },
+            "decision_rates": {
+              "PASS": 0.004,
+              "FAIL": 0.841,
+              "INCONCLUSIVE": 0.155
+            },
+            "conclusive_rate": 0.845,
+            "decision_error_rate": 0.004,
+            "mean_n": 110.326,
+            "p90_n": 200.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 626,
+              "INCONCLUSIVE": 374
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.626,
+              "INCONCLUSIVE": 0.374
+            },
+            "conclusive_rate": 0.626,
+            "decision_error_rate": 0.0,
+            "mean_n": 176.05,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 617,
+              "INCONCLUSIVE": 383
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.617,
+              "INCONCLUSIVE": 0.383
+            },
+            "conclusive_rate": 0.617,
+            "decision_error_rate": 0.0,
+            "mean_n": 181.4,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 450,
+              "INCONCLUSIVE": 550
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.45,
+              "INCONCLUSIVE": 0.55
+            },
+            "conclusive_rate": 0.45,
+            "decision_error_rate": 0.0,
+            "mean_n": 186.5,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 2.988182495664076e-05,
+            "probability_fail": 0.7095253363541959,
+            "probability_inconclusive": 0.2904447818208471,
+            "p_decision_error": 2.988182495664076e-05,
+            "expected_n": 199.99999999999994
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 0.00011916740201321256,
+            "probability_fail": 0.592172948190655,
+            "probability_inconclusive": 0.4077078844073314,
+            "p_decision_error": 0.00011916740201321256,
+            "expected_n": 177.4232296164366
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 7.06223796796005e-05,
+            "probability_fail": 0.5859144719966868,
+            "probability_inconclusive": 0.4140149056236333,
+            "p_decision_error": 7.06223796796005e-05,
+            "expected_n": 182.06863391895905
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 7.260230073237576e-06,
+            "probability_fail": 0.44208722518384236,
+            "probability_inconclusive": 0.5579055145860842,
+            "p_decision_error": 7.260230073237576e-06,
+            "expected_n": 187.0984682611692
+          }
+        }
+      },
+      {
+        "K": 40,
+        "true_rate": 0.1,
+        "is_acceptable": false,
+        "empirical": {
+          "Fixed-N Exact": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 968,
+              "INCONCLUSIVE": 32
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.968,
+              "INCONCLUSIVE": 0.032
+            },
+            "conclusive_rate": 0.968,
+            "decision_error_rate": 0.0,
+            "mean_n": 200.0,
+            "p90_n": 200.0,
+            "min_n": 200,
+            "max_n": 200
+          },
+          "Naive Peeking": {
+            "decision_counts": {
+              "PASS": 1,
+              "FAIL": 983,
+              "INCONCLUSIVE": 16
+            },
+            "decision_rates": {
+              "PASS": 0.001,
+              "FAIL": 0.983,
+              "INCONCLUSIVE": 0.016
+            },
+            "conclusive_rate": 0.984,
+            "decision_error_rate": 0.001,
+            "mean_n": 70.18,
+            "p90_n": 145.0,
+            "min_n": 2,
+            "max_n": 200
+          },
+          "Single-Tier Group Sequential": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 938,
+              "INCONCLUSIVE": 62
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.938,
+              "INCONCLUSIVE": 0.062
+            },
+            "conclusive_rate": 0.938,
+            "decision_error_rate": 0.0,
+            "mean_n": 142.0,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Core Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 936,
+              "INCONCLUSIVE": 64
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.936,
+              "INCONCLUSIVE": 0.064
+            },
+            "conclusive_rate": 0.936,
+            "decision_error_rate": 0.0,
+            "mean_n": 149.65,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          },
+          "Multi-Tier Outer Share": {
+            "decision_counts": {
+              "PASS": 0,
+              "FAIL": 894,
+              "INCONCLUSIVE": 106
+            },
+            "decision_rates": {
+              "PASS": 0.0,
+              "FAIL": 0.894,
+              "INCONCLUSIVE": 0.106
+            },
+            "conclusive_rate": 0.894,
+            "decision_error_rate": 0.0,
+            "mean_n": 155.65,
+            "p90_n": 200.0,
+            "min_n": 100,
+            "max_n": 200
+          }
+        },
+        "exact_dp": {
+          "Fixed-N Exact": {
+            "probability_pass": 2.0429697900616288e-07,
+            "probability_fail": 0.9671706364591233,
+            "probability_inconclusive": 0.0328291592438976,
+            "p_decision_error": 2.0429697900616288e-07,
+            "expected_n": 199.99999999999997
+          },
+          "Single-Tier Group Sequential": {
+            "probability_pass": 5.842049414440267e-06,
+            "probability_fail": 0.9378647566333935,
+            "probability_inconclusive": 0.06212940131719169,
+            "p_decision_error": 5.842049414440267e-06,
+            "expected_n": 143.6735775392646
+          },
+          "Multi-Tier Core Share": {
+            "probability_pass": 5.027285407191802e-06,
+            "probability_fail": 0.9365937601141995,
+            "probability_inconclusive": 0.06340121260039315,
+            "p_decision_error": 5.027285407191802e-06,
+            "expected_n": 151.28357961595736
+          },
+          "Multi-Tier Outer Share": {
+            "probability_pass": 7.775234209141053e-08,
+            "probability_fail": 0.8835691220741062,
+            "probability_inconclusive": 0.11643080017355147,
+            "p_decision_error": 7.775234209141053e-08,
+            "expected_n": 157.1806314930061
+          }
+        }
+      }
+    ]
+  }
+}
